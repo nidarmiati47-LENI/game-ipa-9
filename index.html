@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioQuest: Pertumbuhan & Perkembangan Kelas 9</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Header & Progress */
+        .header {
+            margin-bottom: 25px;
+        }
+
+        .badge {
+            background: #10b981;
+            color: #0f172a;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-bg {
+            background: #334155;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            background: #10b981;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question & Options */
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: #f1f5f9;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: #334155;
+            color: #f8fafc;
+            border: 2px solid transparent;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #475569;
+            border-color: #38bdf8;
+            transform: translateX(4px);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background: #065f46 !important;
+            border-color: #10b981 !important;
+            color: #ffffff;
+        }
+
+        .option-btn.wrong {
+            background: #991b1b !important;
+            border-color: #ef4444 !important;
+            color: #ffffff;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: #10b981;
+            color: #0f172a;
+            font-weight: bold;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.2s ease, transform 0.1s ease;
+        }
+
+        .btn-primary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        /* Start & Result Screen */
+        .title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .description {
+            color: #94a3b8;
+            text-align: center;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .result-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 4px solid #10b981;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 0 auto 20px auto;
+        }
+
+        .score-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #10b981;
+        }
+
+        .score-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .stats-info {
+            display: flex;
+            justify-content: space-around;
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .stat-value.green { color: #10b981; }
+        .stat-value.red { color: #ef4444; }
+    </style>
+</head>
+<body>
+
+    <div class="game-card">
+        
+        <!-- START SCREEN -->
+        <div id="start-screen" class="screen active">
+            <h1 class="title">🌱 BioQuest: Kelas 9</h1>
+            <p class="description">Uji pemahamanmu tentang materi <b>Pertumbuhan dan Perkembangan pada Makhluk Hidup</b>. Jawab 20 soal tantangan ini dengan tepat!</p>
+            <button class="btn-primary" onclick="startGame()">Mulai Permainan</button>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="quiz-screen" class="screen">
+            <div class="header">
+                <span class="badge">IPA Kelas 9</span>
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #94a3b8;">
+                    <span id="question-count">Soal 1 dari 20</span>
+                    <span id="score-text">Skor: 0</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div id="progress-bar" class="progress-bar-fill"></div>
+                </div>
+            </div>
+
+            <div id="question-text" class="question-text">Teks soal akan muncul di sini...</div>
+
+            <div id="options-container" class="options-container">
+                <!-- Option buttons injected by JS -->
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="result-screen" class="screen">
+            <h1 class="title" id="result-title">Hasil Akhir</h1>
+            <div class="result-box">
+                <div class="score-circle">
+                    <span id="final-score" class="score-number">0</span>
+                    <span class="score-label">NILAI</span>
+                </div>
+                
+                <div class="stats-info">
+                    <div class="stat-item">
+                        <div id="correct-count" class="stat-value green">0</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Benar</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="wrong-count" class="stat-value red">0</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Salah</div>
+                    </div>
+                </div>
+
+                <p id="result-message" class="description">Pesan evaluasi akan muncul di sini.</p>
+            </div>
+            <button class="btn-primary" onclick="startGame()">Main Lagi</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Data 20 Soal Pertumbuhan & Perkembangan Kelas 9
+        const quizData = [
+            {
+                question: "1. Pertumbuhan pada makhluk hidup bersifat irreversible, yang artinya...",
+                options: [
+                    "Dapat kembali ke bentuk semula",
+                    "Tidak dapat kembali ke bentuk semula",
+                    "Hanya terjadi pada sel-sel reproduksi",
+                    "Tidak dapat diukur dengan satuan angka"
+                ],
+                answer: 1
+            },
+            {
+                question: "2. Perubahan bentuk dan struktur sel hingga memiliki fungsi-fungsi khusus dinamakan...",
+                options: ["Pembelahan sel", "Pemanjangan sel", "Diferensiasi sel", "Regenerasi sel"],
+                answer: 2
+            },
+            {
+                question: "3. Tipe perkecambahan di mana kotiledon terangkat ke atas permukaan tanah disebut...",
+                options: ["Hipogeal", "Epigeal", "Monokotil", "Endogeal"],
+                answer: 1
+            },
+            {
+                question: "4. Hormon tumbuhan yang memicu pemanjangan sel di ujung batang dan peka terhadap cahaya adalah...",
+                options: ["Sitokinin", "Giberelin", "Auksin", "Asam absisat"],
+                answer: 2
+            },
+            {
+                question: "5. Fenomena pertumbuhan batang tanaman yang sangat cepat namun pucat dan lemah akibat kurang cahaya matahari disebut...",
+                options: ["Fototropisme", "Etiolasi", "Klorosis", "Dormansi"],
+                answer: 1
+            },
+            {
+                question: "6. Hormon tumbuhan yang berfungsi memicu menggugurnya daun saat musim kemarau adalah...",
+                options: ["Asam absisat", "Sitokinin", "Giberelin", "Asam traumalin"],
+                answer: 0
+            },
+            {
+                question: "7. Hormon Kalin yang khusus berperan merangsang pembentukan akar dinamakan...",
+                options: ["Kaulokalin", "Filokalin", "Rhizokalin", "Antokalin"],
+                answer: 2
+            },
+            {
+                question: "8. Aktivitas kambium pembuluh ke arah luar membentuk kulit dan ke dalam membentuk kayu menghasilkan...",
+                options: ["Meristem primer", "Lingkaran tahun", "Epidermis sekunder", "Kloroplas"],
+                answer: 1
+            },
+            {
+                question: "9. Urutan tahapan fase embrionik pada hewan/manusia setelah pembuahan yang benar adalah...",
+                options: [
+                    "Zigot → Blastula → Morula → Gastrula",
+                    "Zigot → Morula → Blastula → Gastrula",
+                    "Zigot → Gastrula → Morula → Blastula",
+                    "Morula → Zigot → Gastrula → Blastula"
+                ],
+                answer: 1
+            },
+            {
+                question: "10. Kupu-kupu mengalami metamorfosis sempurna. Urutan tahapan daur hidupnya adalah...",
+                options: [
+                    "Telur → Larva → Pupa → Imago",
+                    "Telur → Nimfa → Pupa → Imago",
+                    "Telur → Pupa → Larva → Imago",
+                    "Telur → Larva → Imago → Pupa"
+                ],
+                answer: 0
+            },
+            {
+                question: "11. Serangga seperti belalang mengalami metamorfosis tidak sempurna karena melewati fase pradewasa berupa...",
+                options: ["Larva", "Pupa", "Nimfa", "Kepompong"],
+                answer: 2
+            },
+            {
+                question: "12. Ciri kelamin sekunder yang tampak pada remaja laki-laki saat pubertas adalah...",
+                options: [
+                    "Mengalami menstruasi",
+                    "Pinggul membesar",
+                    "Suara menjadi lebih berat",
+                    "Payudara membesar"
+                ],
+                answer: 2
+            },
+            {
+                question: "13. Hormon utama yang memicu perkembangan ciri kelamin sekunder pada remaja laki-laki adalah...",
+                options: ["Estrogen", "Progesteron", "Testosteron", "Insulin"],
+                answer: 2
+            },
+            {
+                question: "14. Pertumbuhan tinggi badan manusia dipengaruhi oleh hormon pertumbuhan yang dihasilkan kelenjar hipofisis, yaitu...",
+                options: ["Tiroksin", "Somatotropin (HGH)", "Adrenalin", "Oksitosin"],
+                answer: 1
+            },
+            {
+                question: "15. Pasangan faktor internal yang mempengaruhi pertumbuhan dan perkembangan makhluk hidup adalah...",
+                options: [
+                    "Air dan Cahaya",
+                    "Gen dan Hormon",
+                    "Suhu dan Kelembapan",
+                    "Nutrisi dan Tanah"
+                ],
+                answer: 1
+            },
+            {
+                question: "16. Tumbuhan yang berbunga jika durasi malam/gelapnya lebih panjang daripada siang hari disebut tumbuhan hari...",
+                options: ["Pendek", "Panjang", "Netral", "Sedang"],
+                answer: 0
+            },
+            {
+                question: "17. Hormon berbentuk gas yang berperan penting dalam memicu pematangan buah adalah...",
+                options: ["Gas Etilen", "Auksin", "Sitokinin", "Kalin"],
+                answer: 0
+            },
+            {
+                question: "18. Kemampuan jaringan tumbuhan untuk memulihkan bagian tubuhnya yang luka dibantu oleh hormon...",
+                options: ["Asam traumalin", "Giberelin", "Sitokinin", "Rhizokalin"],
+                answer: 0
+            },
+            {
+                question: "19. Pada perkecambahan jagung, kotiledon tetap berada di dalam tanah. Tipe perkecambahan ini adalah...",
+                options: ["Epigeal", "Hipogeal", "Apogeal", "Adventif"],
+                answer: 1
+            },
+            {
+                question: "20. Urutan 3 daerah pertumbuhan pada ujung akar mulai dari bagian paling ujung (bawah) ke atas adalah...",
+                options: [
+                    "Pembelahan → Pemanjangan → Diferensiasi",
+                    "Diferensiasi → Pemanjangan → Pembelahan",
+                    "Pemanjangan → Pembelahan → Diferensiasi",
+                    "Pembelahan → Diferensiasi → Pemanjangan"
+                ],
+                answer: 0
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            currentQuestion = 0;
+            score = 0;
+            correctAnswers = 0;
+            wrongAnswers = 0;
+            showScreen('quiz-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = quizData[currentQuestion];
+            
+            // Update UI Counters
+            document.getElementById('question-count').innerText = `Soal ${currentQuestion + 1} dari ${quizData.length}`;
+            document.getElementById('score-text').innerText = `Skor: ${score}`;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion) / quizData.length) * 100}%`;
+            
+            // Render Text Soal
+            document.getElementById('question-text').innerText = data.question;
+
+            // Render Pilihan Jawaban
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            data.options.forEach((optionText, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = `${String.fromCharCode(65 + index)}. ${optionText}`;
+                btn.onclick = () => selectOption(index);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(selectedIndex) {
+            const data = quizData[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Nonaktifkan semua tombol setelah memilih
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === data.answer) {
+                buttons[selectedIndex].classList.add('correct');
+                score += 5; // Total skor maksimal 100 (20 soal x 5)
+                correctAnswers++;
+            } else {
+                buttons[selectedIndex].classList.add('wrong');
+                buttons[data.answer].classList.add('correct'); // Tunjukkan jawaban yang benar
+                wrongAnswers++;
+            }
+
+            // Lanjut ke soal berikutnya secara otomatis setelah delay singkat
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < quizData.length) {
+                    loadQuestion();
+                } else {
+                    showResult();
+                }
+            }, 1200);
+        }
+
+        function showResult() {
+            showScreen('result-screen');
+            document.getElementById('progress-bar').style.width = `100%`;
+            
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('correct-count').innerText = correctAnswers;
+            document.getElementById('wrong-count').innerText = wrongAnswers;
+
+            const messageEl = document.getElementById('result-message');
+            const titleEl = document.getElementById('result-title');
+
+            if (score === 100) {
+                titleEl.innerText = "🏆 Sempurna!";
+                messageEl.innerText = "Luar biasa! Kamu menguasai materi Pertumbuhan dan Perkembangan dengan sangat baik.";
+            } else if (score >= 75) {
+                titleEl.innerText = "🎉 Bagus Sekali!";
+                messageEl.innerText = "Hasil yang sangat memuaskan! Pemahaman biologimu sudah matang.";
+            } else if (score >= 50) {
+                titleEl.innerText = "👍 Cukup Bagus!";
+                messageEl.innerText = "Nilaimu sudah cukup baik, tapi masih bisa ditingkatkan lagi dengan membaca ulang catatan materi.";
+            } else {
+                titleEl.innerText = "📚 Perlu Belajar Lagi";
+                messageEl.innerText = "Jangan berkecil hati! Pelajari kembali materi IPA Kelas 9 ini dan coba mainkan lagi.";
+            }
+        }
+    </script>
+</body>
+</html>
